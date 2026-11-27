@@ -27,7 +27,7 @@ curl "http://${PUBLIC_IP}:8080/health"
 
 The ECS status showed that the container was running. The successful HTTP response also verified the network path from my laptop to Flask.
 
-![Running Fargate task and successful PropertyLite health check](screenshots/running-task-health.png)
+![Running Fargate task and successful PropertyLite health check](Fargate_status.png)
 
 ## Troubleshooting
 
@@ -38,7 +38,7 @@ The ECS status showed that the container was running. The successful HTTP respon
 
 - [Dockerfile](Dockerfile)
 - [Deployed ECS task definition](task-definition.json)
-- [Running task and live health check](screenshots/running-task-health.png)
+- [Running task and live health check](Fargate_status.png)
 
 ## Cleanup
 
