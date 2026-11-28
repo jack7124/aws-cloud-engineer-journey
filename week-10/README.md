@@ -25,11 +25,11 @@ The GitHub Actions job completed successfully, including role assumption, ECR lo
 
 The green workflow showed that the deployment steps passed. The `1.2` response showed that the running container was serving the updated Flask code.
 
-![Successful GitHub Actions deployment](screenshots/actions-deploy.png)
+![Successful GitHub Actions deployment](screenshots/actions_deploy.png)
 
-![ECS service deployment event](screenshots/ecs-deployment.png)
+![ECS service deployment event](screenshots/ecs_deployment.png)
 
-![Live PropertyLite health response](screenshots/live-health.png)
+![Live PropertyLite health response](screenshots/live_health.png)
 
 ## Troubleshooting
 
