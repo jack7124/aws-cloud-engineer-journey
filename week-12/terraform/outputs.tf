@@ -82,3 +82,18 @@ output "app_db_secret_arn" {
   description = "ARN of the PropertyLite application secret"
   value       = aws_secretsmanager_secret.app_db.arn
 }
+
+output "ecr_repository_url" {
+  description = "PropertyLite ECR repository URL"
+  value       = aws_ecr_repository.app.repository_url
+}
+
+output "ecs_execution_role_arn" {
+  description = "ECS execution role ARN"
+  value       = aws_iam_role.ecs_execution.arn
+}
+
+output "ecs_log_group" {
+  description = "CloudWatch ECS log group"
+  value       = aws_cloudwatch_log_group.ecs.name
+}
