@@ -13,3 +13,25 @@ __pycache__/
 *.tfstate
 *.tfstate.*
 rets_property.sql
+
+# Terraform plans and variable files
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+
+# Database exports and backups
+*.sql
+*.sql.gz
+*.sql.zip
+*.dump
+*.bak
+
+# Local capstone datasets
+week-12/data/
+
+# Local credentials
+*.key
+credentials.json
+secrets.json
