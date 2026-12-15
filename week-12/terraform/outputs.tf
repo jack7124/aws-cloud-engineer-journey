@@ -47,3 +47,38 @@ output "rds_security_group_id" {
   description = "RDS MySQL security group ID"
   value       = aws_security_group.rds.id
 }
+
+
+# RDS outputs
+
+output "rds_endpoint" {
+  description = "RDS database endpoint including port"
+  value       = aws_db_instance.main.endpoint
+}
+
+output "rds_address" {
+  description = "RDS database hostname"
+  value       = aws_db_instance.main.address
+}
+
+output "rds_port" {
+  description = "RDS MySQL port"
+  value       = aws_db_instance.main.port
+}
+
+output "rds_identifier" {
+  description = "RDS database instance identifier"
+  value       = aws_db_instance.main.identifier
+}
+
+# Secrets Manager outputs
+
+output "rds_master_secret_arn" {
+  description = "ARN of the RDS-managed master secret"
+  value       = aws_db_instance.main.master_user_secret[0].secret_arn
+}
+
+output "app_db_secret_arn" {
+  description = "ARN of the PropertyLite application secret"
+  value       = aws_secretsmanager_secret.app_db.arn
+}
