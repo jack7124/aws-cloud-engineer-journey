@@ -80,7 +80,7 @@ def load_properties(city=None, listing_id=None):
 def health():
     return jsonify({
         "status": "ok",
-        "version": "2.0"
+        "version": "2.1"
     })
 
 

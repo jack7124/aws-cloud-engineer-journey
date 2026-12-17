@@ -4,49 +4,152 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "propertylite/**"
+      - ".github/workflows/deploy.yml"
 
 permissions:
   id-token: write
   contents: read
 
+concurrency:
+  group: propertylite-production
+  cancel-in-progress: false
+
 env:
   AWS_REGION: us-east-1
   ECR_REGISTRY: 044235043057.dkr.ecr.us-east-1.amazonaws.com
+  ECR_REPOSITORY: propertylite-api
+  ECS_CLUSTER: propertylite-cluster
+  ECS_SERVICE: propertylite-service
+  CONTAINER_NAME: propertylite
 
 jobs:
   deploy:
+    name: Build and deploy PropertyLite
+
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Assume AWS deployment role
-        uses: aws-actions/configure-aws-credentials@v4
+      - name: Configure AWS credentials through OIDC
+        uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::044235043057:role/github-actions-deploy-role
+          role-to-assume: arn:aws:iam::044235043057:role/propertylite-github-actions-role
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Log in to Amazon ECR
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Authenticate Docker to ECR
         run: |
           aws ecr get-login-password --region "$AWS_REGION" |
-            docker login --username AWS --password-stdin "$ECR_REGISTRY"
+            docker login \
+              --username AWS \
+              --password-stdin "$ECR_REGISTRY"
 
-      - name: Build and push PropertyLite
+      - name: Build and push container image
         run: |
-          IMAGE="$ECR_REGISTRY/property-api:latest"
-          docker build -t "$IMAGE" ./propertylite
+          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA"
+
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+          if aws ecr describe-images \
+            --repository-name "$ECR_REPOSITORY" \
+            --image-ids imageTag="$GITHUB_SHA" \
+            > /dev/null 2>&1
+          then
+            echo "Reusing existing immutable image"
+            exit 0
+          fi
+
+          docker build \
+            --platform linux/amd64 \
+            -t "$IMAGE" \
+            ./propertylite
+
           docker push "$IMAGE"
 
-      - name: Deploy to ECS
+      - name: Retrieve current ECS task definition
+        run: |
+          CURRENT_TASK=$(aws ecs describe-services \
+            --cluster "$ECS_CLUSTER" \
+            --services "$ECS_SERVICE" \
+            --query 'services[0].taskDefinition' \
+            --output text)
+
+          aws ecs describe-task-definition \
+            --task-definition "$CURRENT_TASK" \
+            --query taskDefinition \
+            --output json > task-definition.json
+
+      - name: Update container image
+        run: |
+          jq -e --arg NAME "$CONTAINER_NAME" \
+            'any(.containerDefinitions[]; .name == $NAME)' \
+            task-definition.json > /dev/null
+
+          jq \
+            --arg IMAGE "$IMAGE" \
+            --arg NAME "$CONTAINER_NAME" \
+            '
+            (.containerDefinitions[]
+              | select(.name == $NAME)
+              | .image) = $IMAGE
+            | del(
+                .taskDefinitionArn,
+                .revision,
+                .status,
+                .requiresAttributes,
+                .compatibilities,
+                .registeredAt,
+                .registeredBy,
+                .deregisteredAt
+              )
+            ' task-definition.json > new-task-definition.json
+
+      - name: Register new ECS task revision
+        run: |
+          NEW_TASK=$(aws ecs register-task-definition \
+            --cli-input-json file://new-task-definition.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)
+
+          echo "NEW_TASK=$NEW_TASK" >> "$GITHUB_ENV"
+
+          echo "Registered task definition: $NEW_TASK"
+
+      - name: Deploy new ECS revision
         run: |
           aws ecs update-service \
-            --cluster training-cluster \
-            --service property-api-service \
-            --force-new-deployment \
+            --cluster "$ECS_CLUSTER" \
+            --service "$ECS_SERVICE" \
+            --task-definition "$NEW_TASK" \
             --query 'service.serviceName' \
             --output text
 
+      - name: Wait for deployment stability
+        run: |
           aws ecs wait services-stable \
-            --cluster training-cluster \
-            --services property-api-service
+            --cluster "$ECS_CLUSTER" \
+            --services "$ECS_SERVICE"
+
+      - name: Verify deployed revision
+        run: |
+          ACTIVE_TASK=$(aws ecs describe-services \
+            --cluster "$ECS_CLUSTER" \
+            --services "$ECS_SERVICE" \
+            --query 'services[0].taskDefinition' \
+            --output text)
+
+          if [ "$ACTIVE_TASK" != "$NEW_TASK" ]; then
+            echo "Deployment failed or rolled back"
+            exit 1
+          fi
+
+          echo "PropertyLite deployment successful"
+          echo "Image: $IMAGE"
+          echo "Task definition: $ACTIVE_TASK"

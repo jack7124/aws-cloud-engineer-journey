@@ -131,3 +131,8 @@ output "ecs_task_definition_arn" {
   description = "Initial Terraform-managed task definition ARN"
   value       = aws_ecs_task_definition.app.arn
 }
+
+output "github_actions_role_arn" {
+  description = "GitHub Actions OIDC deployment role"
+  value       = aws_iam_role.github_actions.arn
+}
