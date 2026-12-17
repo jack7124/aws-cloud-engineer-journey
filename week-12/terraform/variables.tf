@@ -105,3 +105,9 @@ variable "image_tag" {
   description = "Initial PropertyLite container image tag"
   type        = string
 }
+
+variable "alert_email" {
+  description = "Email address for CloudWatch alarm notifications"
+  type        = string
+  sensitive   = true
+}

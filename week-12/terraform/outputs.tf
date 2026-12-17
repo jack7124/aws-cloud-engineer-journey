@@ -136,3 +136,18 @@ output "github_actions_role_arn" {
   description = "GitHub Actions OIDC deployment role"
   value       = aws_iam_role.github_actions.arn
 }
+
+output "cloudwatch_dashboard_name" {
+  description = "PropertyLite CloudWatch dashboard"
+  value       = aws_cloudwatch_dashboard.main.dashboard_name
+}
+
+output "cloudwatch_alarm_name" {
+  description = "PropertyLite ECS CPU alarm"
+  value       = aws_cloudwatch_metric_alarm.high_cpu.alarm_name
+}
+
+output "sns_topic_arn" {
+  description = "PropertyLite notification topic"
+  value       = aws_sns_topic.alerts.arn
+}
