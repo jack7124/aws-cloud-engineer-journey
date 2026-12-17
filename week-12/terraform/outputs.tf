@@ -97,3 +97,37 @@ output "ecs_log_group" {
   description = "CloudWatch ECS log group"
   value       = aws_cloudwatch_log_group.ecs.name
 }
+
+# Application Load Balancer
+
+output "alb_dns_name" {
+  description = "PropertyLite ALB DNS name"
+  value       = aws_lb.main.dns_name
+}
+
+output "application_url" {
+  description = "PropertyLite application URL"
+  value       = "http://${aws_lb.main.dns_name}"
+}
+
+output "target_group_arn" {
+  description = "PropertyLite target group ARN"
+  value       = aws_lb_target_group.app.arn
+}
+
+# ECS
+
+output "ecs_cluster_name" {
+  description = "ECS cluster name"
+  value       = aws_ecs_cluster.main.name
+}
+
+output "ecs_service_name" {
+  description = "ECS service name"
+  value       = aws_ecs_service.app.name
+}
+
+output "ecs_task_definition_arn" {
+  description = "Initial Terraform-managed task definition ARN"
+  value       = aws_ecs_task_definition.app.arn
+}

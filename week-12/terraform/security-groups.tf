@@ -41,7 +41,7 @@ resource "aws_vpc_security_group_ingress_rule" "alb_http" {
 
   description = "Allow inbound HTTP traffic"
 
-  cidr_ipv4   = "0.0.0.0/0"
+  cidr_ipv4   = var.demo_cidr
   ip_protocol = "tcp"
   from_port   = 80
   to_port     = 80

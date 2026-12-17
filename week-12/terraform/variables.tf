@@ -95,3 +95,13 @@ variable "db_port" {
   type        = number
   default     = 3306
 }
+
+variable "demo_cidr" {
+  description = "Public IPv4 CIDR permitted to access PropertyLite"
+  type        = string
+}
+
+variable "image_tag" {
+  description = "Initial PropertyLite container image tag"
+  type        = string
+}
