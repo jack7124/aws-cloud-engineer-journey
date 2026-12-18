@@ -113,6 +113,22 @@ For the demo, expect 24 listings, three Detroit matches, a single Detroit record
 
 ![ECS reports two running tasks and both ALB targets healthy on port 8080](screenshots/reviewed/ecs-target-health.png)
 
+## Validation before deployment
+
+The [validation workflow](../.github/workflows/validate.yml) runs on pull requests to main, relevant pushes to main and manual dispatch. It checks Week 12 Terraform using the committed provider lock with the backend disabled. It also checks Markdown paths, runs [mocked database tests](../tests/test_propertylite.py) and builds a local image for a [network-isolated health check](../scripts/smoke.sh). The health check exercises Gunicorn startup without querying MySQL.
+
+To run the application and documentation checks from the repository root with Python 3.12 in a virtual environment, use these commands.
+
+~~~bash
+python -m pip install -r propertylite/requirements.txt markdown-it-py==4.0.0
+python -m unittest discover -s tests -v
+python scripts/check_links.py
+docker build -t propertylite:validation ./propertylite
+bash scripts/smoke.sh propertylite:validation
+~~~
+
+Validation has read-only repository access and no deployment credentials. The deployment workflow runs independently on matching main pushes. Validation does not gate deployment automatically.
+
 ## Delivery
 
 ~~~mermaid

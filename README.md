@@ -1,5 +1,8 @@
 # AWS Cloud Engineering — PropertyLite
 
+[![Infrastructure and Application Validation](https://github.com/jack7124/aws-cloud-engineer-journey/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/jack7124/aws-cloud-engineer-journey/actions/workflows/validate.yml)
+[![PropertyLite ECS Deployment](https://github.com/jack7124/aws-cloud-engineer-journey/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/jack7124/aws-cloud-engineer-journey/actions/workflows/deploy.yml)
+
 **IDX Exchange | 12-week cloud engineering program**
 
 I deployed a Flask property API on Amazon ECS Fargate behind an Application Load Balancer. I used Terraform to separate public ingress, private compute and isolated MySQL subnets across two Availability Zones. To check recovery, I deleted a synthetic listing and verified it on a separate database restored from a snapshot in **14m 39s**.
@@ -65,4 +68,6 @@ I restricted the HTTP listener to one demonstration IP. Private tasks use a shar
 
 Start with the [Week 12 guide](week-12/README.md). Terraform creates the infrastructure. Docker and ECR supply the initial image, SSM provides private administration, and Secrets Manager delivers the application credentials. GitHub Actions handles subsequent image revisions through OIDC.
 
-Use fabricated records and keep database exports, secret values, plans and state private. Review [account costs](week-12/docs/cost-analysis.md) and [destructive cleanup settings](week-12/README.md#teardown) before provisioning. Earlier weeks document historical configurations and are independent of the capstone.
+The [synthetic demo](week-12/README.md#synthetic-demo) uses a [MySQL schema](week-12/scripts/create-schema.sql) and [24 fictional Michigan listings](week-12/scripts/seed-demo-data.sql). The measurements above come from the original deployment. The [validation workflow](.github/workflows/validate.yml) runs [Flask tests](tests/test_propertylite.py), checks Terraform and documentation, and starts the container without AWS access.
+
+Keep database exports, secret values, plans and state private. Review [account costs](week-12/docs/cost-analysis.md) and [destructive cleanup settings](week-12/README.md#teardown) before provisioning. Earlier weeks document historical configurations and are independent of the capstone.
