@@ -10,7 +10,7 @@ The request path is: my laptop → API Gateway → Lambda → DynamoDB, with the
 
 From WSL, I sent an HTTPS request using curl to the GET /properties/{id} route. API Gateway passes the listing ID to the get-property Lambda function through pathParameters. Lambda uses that ID as the L_ListingID partition key in a DynamoDB GetItem request, then returns the listing as JSON. If no item matches, the function returns a 404 response.
 
-Lambda uses its IAM execution role to access DynamoDB. I scoped its permission to dynamodb:GetItem on the Properties table instead of granting broad DynamoDB access. RDS and EC2 were used to prepare the data; they are not part of the serverless request path.
+Lambda uses its IAM execution role to access DynamoDB. I scoped its permission to dynamodb:GetItem on the Properties table instead of granting broad DynamoDB access. RDS and EC2 were used to prepare the data. They are not part of the serverless request path.
 
 ## Troubleshooting
 

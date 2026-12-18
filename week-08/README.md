@@ -36,7 +36,7 @@ Without a saved plan file, it generates a new plan and asks for confirmation. Af
 
 For this lab, the initial apply provisions the VPC and its networking components. Running apply again with no configuration changes or infrastructure drift should produce no changes.
 
-A separate `terraform plan` is a preview; a normal `terraform apply` recalculates the plan rather than automatically using that earlier preview.
+A separate `terraform plan` is a preview. A normal `terraform apply` recalculates the plan rather than automatically using that earlier preview.
 
 ## terraform destroy
 
@@ -78,7 +78,7 @@ terraform state list
 terraform plan
 ```
 
-Removing a resource from state only makes Terraform forget it; it does not delete the AWS resource.
+Removing a resource from state only makes Terraform forget it. It does not delete the AWS resource.
 
 ## Lab Workflow
 

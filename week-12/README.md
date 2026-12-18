@@ -2,7 +2,7 @@
 
 I took the Flask application supplied by IDX Exchange from CSV reads to a private MySQL backend. I built the network, deployment path and recovery procedure around a question I could test directly. Could I still retrieve the right listing after a deployment or a database restore?
 
-[Portfolio](../README.md) · [Architecture](architecture.md) · [Slides](../PropertyLite-Capstone.pdf) · [Costs](docs/cost-analysis.md)
+[Portfolio](../README.md) · [Architecture](architecture.md) · [Evidence](screenshots/README.md) · [Slides](../PropertyLite-Capstone.pdf) · [Costs](docs/cost-analysis.md)
 
 ## Reproduction guide
 
@@ -105,7 +105,7 @@ flowchart TD
     E -.->|Circuit breaker on failure| J[Roll back to last successful deployment]
 ~~~
 
-The [workflow](../.github/workflows/deploy.yml) runs only for pushes to `main` touching `propertylite/**` or the workflow itself. It uses `id-token: write` and temporary credentials. The rolling service allows 100–200% healthy minimum and running maximum respectively. A rollback can leave a stable service on an older revision, so the job compares ARNs. Terraform ignores service task-definition changes. Coordinate future definition changes explicitly because the pipeline copies the **active** revision.
+The [workflow](../.github/workflows/deploy.yml) runs only for pushes to `main` touching `propertylite/**` or the workflow itself. It uses `id-token: write` and temporary credentials. During a rollout ECS keeps a minimum healthy capacity of 100% and allows up to 200% of desired capacity in running or pending tasks. A rollback can leave a stable service on an older revision, so the job compares ARNs. Terraform ignores service task-definition changes. Coordinate future definition changes explicitly because the pipeline copies the **active** revision.
 
 Run #7 at `439a624` took 3m 39s. The workflow file is unchanged since that commit.
 
