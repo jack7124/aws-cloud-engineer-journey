@@ -65,3 +65,5 @@ override.tf.json
 *.dump.*
 *.sqlite*
 !/week-12/scripts/sanitize.sql
+!/week-12/scripts/create-schema.sql
+!/week-12/scripts/seed-demo-data.sql

@@ -26,7 +26,7 @@ The queue creation command initially failed because a copied line break broke th
 
 The main troubleshooting lesson this week was to use CloudWatch logs to identify the actual Lambda error and check region settings across the code, resources, and IAM policy.
 
-[Lambda source](lambda_function.py) · [Console code](screenshots/lambda-code.png) · [Lookup response](screenshots/lambda-curl.png) · [Queue configuration](screenshots/dead-letter.png)
+[Lambda source](lambda_function.py) · [Console code](screenshots/lambda-code.png) · [Starter response and lookup error](screenshots/lambda-curl.png) · [Queue configuration](screenshots/dead-letter.png)
 
 ---
 

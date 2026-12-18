@@ -50,6 +50,5 @@
     ],
     "cpu": "256",
     "memory": "512",
-    "registeredAt": "2026-11-27T01:40:49.974000-05:00",
-    "registeredBy": "arn:aws:iam::044235043057:user/miljack-admin"
+    "registeredAt": "2026-11-27T01:40:49.974000-05:00"
 }
