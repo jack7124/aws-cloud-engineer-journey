@@ -1,0 +1,3 @@
+Snapshot creation: 248 seconds
+Database restore: 670 seconds
+Verified recovery: 879 seconds
