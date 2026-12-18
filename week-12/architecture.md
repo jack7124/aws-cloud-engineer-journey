@@ -32,6 +32,8 @@ flowchart BT
 
 The local /16 wins over the default /0 by longest-prefix matching. MySQL traffic stays inside the VPC. The NAT gateway serves outbound connections from private clients, including the SSM agent on the temporary EC2 instance in application A.
 
+I checked the [six deployed subnets](screenshots/reviewed/subnet-allocation.png) against the table above. The [RDS configuration](screenshots/reviewed/rds-configuration.png) shows encrypted MySQL 8.4.11 in us-east-1b with public access and Multi-AZ disabled.
+
 ## Security group communication matrix
 
 | Initiator | Destination | TCP | Purpose |

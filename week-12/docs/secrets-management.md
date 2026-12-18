@@ -32,6 +32,8 @@ DELETE FROM propertylite.rets_property WHERE 1 = 0;
 
 A zero-row DELETE that succeeds would fail the permission test. IAM authorizes the execution role to read this specific secret. Security groups decide which connections can reach MySQL. MySQL decides which statements the user may run.
 
+![MySQL returns 55,212 rows for SELECT COUNT and denies DELETE with error 1142](../screenshots/reviewed/read-only-grants.png)
+
 ## Rotation
 
 The process reads `DB_SECRET` at startup. For rotation, arrange overlapping credentials where possible, update the secret, replace tasks and test a listing query before retiring old access. Changing the secret alone leaves running tasks with the earlier value. Protect container inspection and debugging access accordingly.

@@ -35,7 +35,9 @@ COMMIT;
 
 ```sql
 -- Source only, after checking the snapshot and test record
-DELETE FROM propertylite.rets_property WHERE L_ListingID = 'DR_TEST_001';
+DELETE FROM propertylite.rets_property
+WHERE L_ListingID = 'DR_TEST_001' AND L_Status = 'Recovery Test';
+SELECT ROW_COUNT() AS deleted_records;
 COMMIT;
 ```
 
@@ -43,6 +45,16 @@ COMMIT;
 SELECT L_ListingID, L_City, L_State, L_SystemPrice, YearBuilt, L_Status
 FROM propertylite.rets_property WHERE L_ListingID = 'DR_TEST_001';
 ```
+
+## Evidence from the drill
+
+I compared the [original API response](../screenshots/reviewed/test-listing.png) with the restored row. Between those checks, I confirmed the [encrypted snapshot was available](../screenshots/reviewed/encrypted-snapshot.png) and verified that deleting one row left zero matches on the source.
+
+![Source query showing zero remaining rows and HTTP 404 for the synthetic listing](../screenshots/reviewed/source-deletion.png)
+
+The [instance comparison](../screenshots/reviewed/database-comparison.png) shows both databases available at the same time. The query below is the check that established data recovery.
+
+![Restored DR_TEST_001 listing with matching fields and recorded recovery intervals](../screenshots/reviewed/verified-recovery.png)
 
 ## Time to a verified read
 

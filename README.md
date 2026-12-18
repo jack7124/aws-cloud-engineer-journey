@@ -4,7 +4,7 @@
 
 I deployed a Flask property API on Amazon ECS Fargate behind an Application Load Balancer. I used Terraform to separate public ingress, private compute and isolated MySQL subnets across two Availability Zones. To check recovery, I deleted a synthetic listing and verified it on a separate database restored from a snapshot in **14m 39s**.
 
-[Capstone presentation](PropertyLite-Capstone.pdf) · [Build and teardown guide](week-12/README.md) · [Network design](week-12/architecture.md) · [Recovery evidence](week-12/docs/backup-restore.md)
+[Screenshot evidence](week-12/screenshots/README.md) · [Capstone presentation](PropertyLite-Capstone.pdf) · [Build and teardown guide](week-12/README.md) · [Network design](week-12/architecture.md) · [Recovery evidence](week-12/docs/backup-restore.md)
 
 IDX Exchange supplied the original CSV-backed PropertyLite application. I changed [the data access layer](propertylite/app.py) to use parameterized PyMySQL queries over TLS and engineered the AWS infrastructure, container delivery, access controls, monitoring and recovery procedures.
 

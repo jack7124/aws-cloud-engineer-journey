@@ -11,6 +11,8 @@ I recorded these **account-wide** Billing dashboard figures on December 17, 2026
 | November total | $21.11 |
 | Equivalent November period | $10.25 |
 
+![Account cost summary showing December usage and forecast alongside November totals](../screenshots/reviewed/account-costs.png)
+
 ## Decisions with recurring costs
 
 - I shared one NAT gateway across both application subnets. That saved a second hourly charge at the cost of cross-zone traffic and dependence on one zone.

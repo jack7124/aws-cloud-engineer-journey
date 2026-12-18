@@ -53,7 +53,7 @@ docker push "$image"
 
 I imported a 629 MB MariaDB 10.2.44 export into isolated local MySQL 8.4 in Docker in about 6m 02s. The source table already had an auto-increment primary key. I created a separate reduced table to avoid a conflicting key definition.
 
-The [SQL transformation](scripts/sanitize.sql) expects `propertylite.rets_property` with an `id` column. It excludes the 17 required identifying fields plus unnecessary columns and free text by selecting an allowlist. It generates a synthetic primary key using row numbers ordered by source ID and indexes city. I retained 55,212 records across 14 columns. This is pseudonymization and field reduction. Attribute combinations can still identify records and generated IDs can change across imports.
+The [SQL transformation](scripts/sanitize.sql) expects `propertylite.rets_property` with an `id` column. It excludes the 17 required identifying fields plus unnecessary columns and free text by selecting an allowlist. It generates a synthetic primary key using row numbers ordered by source ID and indexes city. I retained 55,212 records across 14 columns. My [row-count comparison](screenshots/reviewed/listing-counts.png) also shows 55,212 distinct synthetic IDs. This is pseudonymization and field reduction. Attribute combinations can still identify records and generated IDs can change across imports.
 
 For a synthetic build, run just the script's CREATE TABLE statement in the RDS `propertylite` schema after changing its destination from `propertylite_clean.rets_property` to `propertylite.rets_property`. Insert a fabricated listing using the [drill schema](docs/backup-restore.md) with a different ID. For an authorized local import, run the full script once locally, check counts and keys, then transfer only the reduced table into RDS `propertylite`. Never upload the source dump.
 
@@ -90,6 +90,8 @@ curl -fsS "$base/properties/$LISTING_ID" | jq 'keys'
 
 Set `LISTING_ID` to a known synthetic ID first. Health returns version 2.1 independently of MySQL. Listing queries bind parameters, return ten fields and limit results to 50 ordered by listing ID. An unknown ID returns 404 and MySQL errors return 503.
 
+![ECS reports two running tasks and both ALB targets healthy on port 8080](screenshots/reviewed/ecs-target-health.png)
+
 ## Delivery
 
 ~~~mermaid
@@ -107,13 +109,19 @@ flowchart TD
 
 The [workflow](../.github/workflows/deploy.yml) runs only for pushes to `main` touching `propertylite/**` or the workflow itself. It uses `id-token: write` and temporary credentials. During a rollout ECS keeps a minimum healthy capacity of 100% and allows up to 200% of desired capacity in running or pending tasks. A rollback can leave a stable service on an older revision, so the job compares ARNs. Terraform ignores service task-definition changes. Coordinate future definition changes explicitly because the pipeline copies the **active** revision.
 
-Run #7 at `439a624` took 3m 39s. The workflow file is unchanged since that commit.
+Run #7 at `439a624` took 3m 39s. The [deployment job](screenshots/reviewed/deployment-steps.png) took 3m 35s, including 3m 04s waiting for stabilization.
+
+![Successful main branch workflow run 7 at commit 439a624](screenshots/reviewed/workflow-run.png)
+
+The workflow file is unchanged since that commit.
 
 ## Monitoring and recovery
 
-The [dashboard](terraform/monitoring.tf) tracks ECS CPU and memory, ALB requests and healthy targets, and RDS CPU and connections. Compare the request window with seven-day container logs. The SNS alarm requires average ECS CPU above 70% for two consecutive 60-second periods. Verify subscription confirmation and delivery separately.
+The [dashboard](terraform/monitoring.tf) tracks ECS CPU and memory, ALB requests and healthy targets, and RDS CPU and connections. Compare the request window with seven-day container logs. The SNS alarm requires average ECS CPU above 70% for two consecutive 60-second periods. I used a [controlled alarm state change](screenshots/reviewed/alarm-history.png) to exercise the notification path. The [email](screenshots/reviewed/alarm-email.png) confirms the return to OK at 05:19:31 UTC, matching the history at 00:19:31 UTC−5. This check did not require a CPU spike.
 
-I made 30 sequential requests to `/properties`. All returned HTTP 200. Client-observed times ranged from about 99 to 178 ms with a median near 115 ms. Two targets were healthy at the end. This small functional check establishes neither concurrency capacity nor an SLA.
+![CloudWatch showing ECS CPU and memory, ALB requests and healthy targets](screenshots/reviewed/cloudwatch-metrics.png)
+
+I made [30 sequential requests](screenshots/reviewed/request-timings.png) to `/properties`. All returned HTTP 200. Client-observed times ranged from about 99 to 178 ms with a median near 115 ms. Two targets were healthy at the end. This small functional check establishes neither concurrency capacity nor an SLA.
 
 Follow the [snapshot drill](docs/backup-restore.md) to test recovery through a second tunnel while the original stays online.
 
