@@ -1,8 +1,10 @@
 # Week 08 — Infrastructure as Code with Terraform
 
-## Overview
+## Network design
 
-This lab uses Terraform to define and deploy AWS networking infrastructure as code. Instead of manually creating resources in the AWS Console, `main.tf` describes the desired infrastructure:
+I used a [VPC module](main.tf) here. The capstone later defined its own routes and added isolated database subnets.
+
+I used Terraform to define and deploy AWS networking infrastructure as code. Instead of manually creating resources in the AWS Console, `main.tf` describes the desired infrastructure:
 
 - A VPC named `training-vpc-tf` with CIDR `10.1.0.0/16`
 - Two public subnets and two private subnets across two Availability Zones
@@ -34,7 +36,7 @@ Without a saved plan file, it generates a new plan and asks for confirmation. Af
 
 For this lab, the initial apply provisions the VPC and its networking components. Running apply again with no configuration changes or infrastructure drift should produce no changes.
 
-A separate `terraform plan` is a preview; a normal `terraform apply` recalculates the plan rather than automatically using that earlier preview.
+A separate `terraform plan` is a preview. A normal `terraform apply` recalculates the plan rather than automatically using that earlier preview.
 
 ## terraform destroy
 
@@ -76,7 +78,7 @@ terraform state list
 terraform plan
 ```
 
-Removing a resource from state only makes Terraform forget it; it does not delete the AWS resource.
+Removing a resource from state only makes Terraform forget it. It does not delete the AWS resource.
 
 ## Lab Workflow
 
@@ -116,3 +118,7 @@ crash.*.log
 ```
 
 Commit the Terraform configuration and `.terraform.lock.hcl` so the infrastructure definition and selected provider versions are recorded.
+
+---
+
+[Portfolio](../README.md) · [Week 09 →](../week-09/README.md)

@@ -1,0 +1,10 @@
+# Replace all three required inputs locally. Use the full commit SHA.
+demo_cidr   = "192.0.2.10/32"
+alert_email = "alerts@example.invalid"
+image_tag   = "replace-with-full-git-sha"
+
+# Bootstrap without starting tasks. Raise to 2 after initialization.
+desired_count    = 0
+enable_db_access = false
+enable_snapshot  = false
+enable_restore   = false

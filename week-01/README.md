@@ -1,6 +1,17 @@
-# These markdown files will be a write-up explanation of the weekly concepts, implementations, and bug fixes I am learning in AWS. 
+# Week 01 — AWS Cloud Fundamentals and Account Setup
 
-# Week 01: AWS Fundamentals and IAM
-### Concepts (read/watch before the lab): cloud service models (IaaS/PaaS/SaaS), AWS Regions vs Availability Zones vs Edge Locations, the Shared Responsibility Model — AWS secures the cloud, you secure what's in the cloud.
+I started with a practical question about shared responsibility. If AWS protects the underlying infrastructure, who controls access to my resources and watches the bill? Those decisions were mine.
 
-An important concept I learned within AWS is Identity and Access Management (IAM). A root AWS account, which is the "architect" of the entire account, has explicit permissions over the entire AWS system. An IAM user is constructed by the root user to be a "daily driver" that does not have access to the AWS account administator tools that the regular root user would have. While cloud does have physical protections, like on-sight security, network segmentation, firewall and software rules, etc, they are not responsible for the general security of customer inputs. This is a shared responsibility model, where users will create IAM rules, data, configurations, and the cloud provider will protect their infrastructure through the previous defense mechanisms. A great example would be the IAM I set up here, as AWS does not require this, but for the sake of my own data, it is a basic practice for customers to implement. AWS themselves will focus on the protection of their service availibity, safety at scale, network, and more as part of their responsibility. 
+## Account setup
+
+I separated everyday IAM access from root account administration. An IAM user can still have administrative permissions, so the policies attached to that identity matter as much as the sign-in method. MFA adds another check if a password is exposed.
+
+I also set up a budget. A notification gives me a reason to investigate usage, but it doesn't stop running resources.
+
+[Root MFA status](screenshots/aws-mfa.jpg) · [Budget configuration](screenshots/aws-budget.jpg)
+
+
+
+---
+
+[Portfolio](../README.md) · [Week 02 →](../week-02/README.md)

@@ -35,3 +35,33 @@ week-12/data/
 *.key
 credentials.json
 secrets.json
+
+
+
+# Local development and cloud configuration
+.DS_Store
+Thumbs.db
+.idea/
+*.log
+*.local
+.aws/
+*.p12
+*.pfx
+*.ppk
+id_rsa
+id_ed25519
+*.plan
+tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Raw evidence and database extracts
+/week-12/screenshots/*.png
+/week-12/docs/restore-start.txt
+*.csv
+*.sql.*
+*.dump.*
+*.sqlite*
+!/week-12/scripts/sanitize.sql

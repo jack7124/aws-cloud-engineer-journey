@@ -1,4 +1,4 @@
-# Week 11 — PropertyLite Well-Architected Review
+# Week 11 — Observability and Cost Optimization
 
 I published a CloudWatch dashboard for `property-api-service` in `training-cluster` and created the `training-alerts` SNS topic. The dashboard tracks average ECS CPU utilization in one-minute periods. Publishing it gave me a place to watch the service. My remaining observability check is to generate CPU load on the Fargate task, see the alarm change state, and receive the email.
 
@@ -38,3 +38,11 @@ I’ll insert a disposable listing into the lab database and record its ID and e
 - [ ] Add the database-read evidence and measured restore time during the capstone.
 
 [Week 9 infrastructure](../week-09/main.tf) · [Week 10 deployment and verification](../week-10/README.md)
+
+## Follow-up
+
+I kept this scorecard as a record of Week 11. The capstone added [credential checks](../week-12/docs/secrets-management.md), a [measured restore](../week-12/docs/backup-restore.md) and an [account cost review](../week-12/docs/cost-analysis.md). The totals don't establish a service-by-service breakdown.
+
+---
+
+[Portfolio](../README.md) · [Week 12 →](../week-12/README.md)

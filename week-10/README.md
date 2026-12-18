@@ -1,4 +1,6 @@
-# Week 10 — CI/CD and DevOps Practices
+# Week 10 — CI/CD and GitHub Actions
+
+> **Historical lab.** The current workflow uses immutable commit tags and the current health route reports 2.1. These steps describe the earlier deployment.
 
 I automated the deployment of PropertyLite to Amazon ECS. In Week 09, I built the Docker image and pushed it to ECR from WSL. This week, a push to `main` triggered GitHub Actions to build the image, publish it to ECR, and deploy it to the existing Fargate service.
 
@@ -25,11 +27,11 @@ The GitHub Actions job completed successfully, including role assumption, ECR lo
 
 The green workflow showed that the deployment steps passed. The `1.2` response showed that the running container was serving the updated Flask code.
 
-![Successful GitHub Actions deployment](screenshots/actions_deploy.png)
+![Successful GitHub Actions deployment](screenshots/actions-deploy.png)
 
-![ECS service deployment event](screenshots/ecs_deployment.png)
+![ECS service deployment event](screenshots/ecs-deployment.png)
 
-![Live PropertyLite health response](screenshots/live_health.png)
+![Live PropertyLite health response](screenshots/live-health.png)
 
 ## Troubleshooting
 
@@ -41,13 +43,17 @@ The green workflow showed that the deployment steps passed. The `1.2` response s
 - [GitHub Actions deployment workflow](../.github/workflows/deploy.yml)
 - [PropertyLite health route](../propertylite/app.py)
 - [GitHub OIDC role trust policy](github-oidc-trust-policy.json)
-- [Successful GitHub Actions job](https://github.com/jack7124/aws-cloud-engineer-journey/actions/runs/46110347985/job/140875572515)
+- [Successful GitHub Actions job](https://github.com/jack7124/aws-cloud-engineer-journey/actions/runs/46110347985/job/ACCOUNT_ID)
 - [ECS deployment event](screenshots/ecs-deployment.png)
 - [Live version verification](screenshots/live-health.png)
 
-## Cleanup
+## Cleanup checklist (unverified)
 
 - [ ] Disabled the deployment workflow before pushing documentation changes.
 - [ ] Destroyed the Terraform-managed lab stack and verified that `terraform state list` was empty.
 - [ ] Deleted the `property-api` ECR repository and verified its removal.
 - [ ] Removed the lab-only GitHub deployment role after exporting its trust policy.
+
+---
+
+[Portfolio](../README.md) · [Week 11 →](../week-11/README.md)
