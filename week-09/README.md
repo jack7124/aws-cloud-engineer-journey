@@ -4,6 +4,8 @@
 
 I containerized PropertyLite, the Flask API I previously deployed on EC2, and ran it on Amazon ECS using Fargate. The application code and `/health` endpoint stayed the same. This time, I packaged the runtime and dependencies into a Docker image, and an ECS service maintained one running copy.
 
+For reuse, set `TF_VAR_demo_cidr` to your own public IPv4 address with a `/32` prefix. I removed my original address and the registering IAM identity from the published lab artifacts.
+
 ## Build and deployment
 
 1. Built the image from `python:3.12-slim`. The Dockerfile installs the dependencies from `requirements.txt` before copying `app.py` and the sample property CSV. This lets Docker reuse the dependency layer when only the application code changes.

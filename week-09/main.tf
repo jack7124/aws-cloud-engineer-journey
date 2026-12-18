@@ -81,7 +81,7 @@ resource "aws_security_group" "property_api" {
     from_port   = 8080
     to_port     = 8080
     protocol    = "tcp"
-    cidr_blocks = ["76.112.254.230/32"]
+    cidr_blocks = [var.demo_cidr]
   }
 
   egress {
@@ -90,5 +90,15 @@ resource "aws_security_group" "property_api" {
     to_port     = 443
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+variable "demo_cidr" {
+  description = "Public IPv4 address of the lab client in /32 notation"
+  type        = string
+
+  validation {
+    condition     = can(cidrnetmask(var.demo_cidr)) && endswith(var.demo_cidr, "/32")
+    error_message = "Supply one IPv4 host address with a /32 prefix."
   }
 }

@@ -6,7 +6,7 @@ I launched PropertyLite on a `t3.micro` instance using an Amazon Linux 2023 AMI.
 
 I ran curl from the instance against localhost, then from my laptop against the public IP. The first check isolated the process and listener. The second also exercised the route and inbound security group rule.
 
-[Compare the HTTP responses](screenshots/week-03-property-curl-responses.png)
+[Local health response](screenshots/week-03-property-curl-responses.png)
 
 ## Cleanup
 

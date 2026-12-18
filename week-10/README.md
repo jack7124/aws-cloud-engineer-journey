@@ -31,7 +31,7 @@ The green workflow showed that the deployment steps passed. The `1.2` response s
 
 ![ECS service deployment event](screenshots/ecs-deployment.png)
 
-![Live PropertyLite health response](screenshots/live-health.png)
+The archived [health capture](screenshots/live-health.png) is the same one used in Week 09. It shows `status: ok` only. The version above is from my lab notes.
 
 ## Troubleshooting
 
@@ -45,7 +45,7 @@ The green workflow showed that the deployment steps passed. The `1.2` response s
 - [GitHub OIDC role trust policy](github-oidc-trust-policy.json)
 - [Successful GitHub Actions job](https://github.com/jack7124/aws-cloud-engineer-journey/actions/runs/46110347985/job/ACCOUNT_ID)
 - [ECS deployment event](screenshots/ecs-deployment.png)
-- [Live version verification](screenshots/live-health.png)
+- [Health response (shared with Week 09)](screenshots/live-health.png)
 
 ## Cleanup checklist (unverified)
 
