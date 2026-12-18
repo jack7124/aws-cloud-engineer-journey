@@ -1,3 +1,4 @@
+# Choosing storage by access pattern
 
 | AWS Resource | Use This When… | Why / Example |
 |---|---|---|
@@ -6,3 +7,5 @@
 | **EFS — Shared file storage** | Multiple Linux servers need to access the same files and folders. | Provides a shared filesystem that grows as you add files. **Example:** several web servers accessing shared uploads. |
 | **RDS — Relational database (SQL)** | You need structured tables, relationships, SQL queries, and joins. | Manages common database administration tasks. **Example:** linked tables for users, properties, and reservations. |
 | **DynamoDB — NoSQL database** | You need fast key-based lookups at large scale, with predictable access patterns. | Provides a managed, serverless key-value/document database. **Example:** retrieving a shopping cart by user ID. |
+
+[Week 04](README.md)

@@ -1,5 +1,17 @@
-# Week 2 Cloud Engineer Journey: IAM policies 
-### Concepts: Concepts: users/groups/roles, policy types (identity-based, resource-based, managed vs inline), least privilege, the policy evaluation logic (explicit deny always wins).
-##### This week, I learned more in-depth about the interactions of IAM policies in AWS, their types, and configuring them myself. 
+# Week 02 — IAM and Security Foundations
 
-In this directory, I have included a json file of an S3 user test profile. The policy allows the S3 test user to Put and Get Objects to S3 based on a training bucket under my name. This is an indentity-based customer managed policy, meaning it is an IAM user policy that I created and then directly attached to the s3-test-user. A resource-based policy would be attached to the S3 bucket itself, like an S3 Bucket Policy. It is customer managed since it exists independently in IAM and can be attached to identities, not embedded to one user/role/group like an inline policy. If s3-test-user were to be deleted, the S3UploaderOnly-JacksonMiller policy would still remain and could be reattached to a different user or role later. To be more specific, this policy follows least privilege by allowing only S3:PutObject and S3:GetObject into one specific S3 bucket. I also followed a debugging lab where the s3 test user (in IAM Simulator) attempted to move a test file into the ARN AWS S3 my-training-bucket-JacksonMiller bucket, but it was implicitly denied as that file move goes to the ENTIRE bucket, not every object under that bucket--which are considered seperate resources. By adding a /* so it becomes -> "Resource": "arn:aws:s3:::my-training-bucket-jack/*", it is now an object resource move not a bucket resource move. I really enjoy IAM policies! I had configured a very ancient Buffalo-teraNas system a while ago for my fraternity, using distinct read/write permissions, file directory shares, roles and groups based on fraternity standing, etc, which carried over nicely to this project. 
+I had managed group permissions on a NAS before. In IAM, I had to learn how precisely the resource in a policy needs to match the operation.
+
+## Troubleshooting an implicit deny
+
+I attached a [customer-managed policy](s3-test-policy.json) to a test user. The IAM simulator denied the object operation even though I had named the right bucket. The bucket ARN identifies the bucket itself. Appending `/*` matched the object keys underneath it.
+
+The policy allows `s3:GetObject` and `s3:PutObject` on those objects. It grants neither bucket listing nor deletion, so it cannot perform a complete copy-and-delete move by itself. An explicit deny elsewhere still wins.
+
+I chose an identity policy that can be reused after the test user is removed. A bucket policy would attach to the resource instead.
+
+
+
+---
+
+[Portfolio](../README.md) · [Week 03 →](../week-03/README.md)

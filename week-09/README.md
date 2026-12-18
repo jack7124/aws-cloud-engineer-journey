@@ -1,5 +1,7 @@
 # Week 09 — Containers and Orchestration
 
+> **Historical lab.** The archived Dockerfile used the CSV-era application. The current application requires MySQL and a startup secret.
+
 I containerized PropertyLite, the Flask API I previously deployed on EC2, and ran it on Amazon ECS using Fargate. The application code and `/health` endpoint stayed the same. This time, I packaged the runtime and dependencies into a Docker image, and an ECS service maintained one running copy.
 
 ## Build and deployment
@@ -27,7 +29,7 @@ curl "http://${PUBLIC_IP}:8080/health"
 
 The ECS status showed that the container was running. The successful HTTP response also verified the network path from my laptop to Flask.
 
-![Running Fargate task and successful PropertyLite health check](Fargate_status.png)
+![Running Fargate task and successful PropertyLite health check](screenshots/fargate-status.png)
 
 ## Troubleshooting
 
@@ -38,9 +40,19 @@ The ECS status showed that the container was running. The successful HTTP respon
 
 - [Dockerfile](Dockerfile)
 - [Deployed ECS task definition](task-definition.json)
-- [Running task and live health check](Fargate_status.png)
+- [Running task and live health check](screenshots/fargate-status.png)
 
-## Cleanup
+## Cleanup checklist (unverified)
 
 - [ ] Destroyed the Terraform-managed lab stack and confirmed `terraform state list` returned no resources.
 - [ ] Deleted the CLI-created ECR repository and confirmed the repository lookup returned `RepositoryNotFoundException`.
+
+## Later container troubleshooting
+
+When I switched to Gunicorn, Docker couldn't bind port 8080, yet curl returned 200. The Werkzeug header showed that the Flask development server was still answering. I mapped the container to a different host port and verified Gunicorn there. A successful response only helped once I knew which process sent it.
+
+The screenshot also appears in Week 10. It isn't independent evidence of two deployments.
+
+---
+
+[Portfolio](../README.md) · [Week 10 →](../week-10/README.md)

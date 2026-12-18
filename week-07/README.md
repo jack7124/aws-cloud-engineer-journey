@@ -1,5 +1,4 @@
-# Week 07 write up
-### Concepts: AWS Lambda, API Gateway, DynamoDB, IAM execution roles, SQS, and dead-letter queues.
+# Week 07 — Serverless and Event-Driven Architecture
 
 This week, I deployed PropertyLite's individual property lookup using API Gateway, Lambda, and DynamoDB. I also created an SQS queue with a dead-letter queue and verified that I could send and receive a test message.
 
@@ -26,3 +25,9 @@ I created property-dlq and linked it to property-queue through a redrive policy 
 The queue creation command initially failed because a copied line break broke the JSON string and the handbook's ARN placeholder had not been replaced. I corrected the JSON and supplied the actual DLQ ARN and queue URLs. I then successfully sent and received a test message. This verified the main queue's operation; I did not yet test a message moving into the dead-letter queue.
 
 The main troubleshooting lesson this week was to use CloudWatch logs to identify the actual Lambda error and check region settings across the code, resources, and IAM policy.
+
+[Lambda source](lambda_function.py) · [Console code](screenshots/lambda-code.png) · [Lookup response](screenshots/lambda-curl.png) · [Queue configuration](screenshots/dead-letter.png)
+
+---
+
+[Portfolio](../README.md) · [Week 08 →](../week-08/README.md)

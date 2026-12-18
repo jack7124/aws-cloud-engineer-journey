@@ -1,8 +1,10 @@
 # Week 08 — Infrastructure as Code with Terraform
 
-## Overview
+## Network design
 
-This lab uses Terraform to define and deploy AWS networking infrastructure as code. Instead of manually creating resources in the AWS Console, `main.tf` describes the desired infrastructure:
+I used a [VPC module](main.tf) here. The capstone later defined its own routes and added isolated database subnets.
+
+I used Terraform to define and deploy AWS networking infrastructure as code. Instead of manually creating resources in the AWS Console, `main.tf` describes the desired infrastructure:
 
 - A VPC named `training-vpc-tf` with CIDR `10.1.0.0/16`
 - Two public subnets and two private subnets across two Availability Zones
@@ -116,3 +118,7 @@ crash.*.log
 ```
 
 Commit the Terraform configuration and `.terraform.lock.hcl` so the infrastructure definition and selected provider versions are recorded.
+
+---
+
+[Portfolio](../README.md) · [Week 09 →](../week-09/README.md)
