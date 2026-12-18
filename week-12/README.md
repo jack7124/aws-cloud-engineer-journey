@@ -55,11 +55,11 @@ I imported a 629 MB MariaDB 10.2.44 export into isolated local MySQL 8.4 in Dock
 
 The [SQL transformation](scripts/sanitize.sql) expects `propertylite.rets_property` with an `id` column. It excludes the 17 required identifying fields plus unnecessary columns and free text by selecting an allowlist. It generates a synthetic primary key using row numbers ordered by source ID and indexes city. I retained 55,212 records across 14 columns. My [row-count comparison](screenshots/reviewed/listing-counts.png) also shows 55,212 distinct synthetic IDs. This is pseudonymization and field reduction. Attribute combinations can still identify records and generated IDs can change across imports.
 
-For a synthetic build, run just the script's CREATE TABLE statement in the RDS `propertylite` schema after changing its destination from `propertylite_clean.rets_property` to `propertylite.rets_property`. Insert a fabricated listing using the [drill schema](docs/backup-restore.md) with a different ID. For an authorized local import, run the full script once locally, check counts and keys, then transfer only the reduced table into RDS `propertylite`. Never upload the source dump.
+For a public demo, use the fictional data below. For an authorized import instead, run the transformation once locally, check counts and keys, then transfer only the reduced table into RDS `propertylite`. Never upload the source dump.
 
 ### 5. Connect and initialize credentials
 
-Start the tunnel below in one terminal. In another, connect a MySQL client to 127.0.0.1:3307 over TCP using the RDS CA and certificate verification. Use interactive authentication. Import the prepared table and follow the [credential setup and negative test](docs/secrets-management.md).
+Start the tunnel below in one terminal. In another, connect a MySQL client to 127.0.0.1:3307 over TCP using the RDS CA and certificate verification. Use interactive authentication. Choose one data path, then follow the [credential setup and negative test](docs/secrets-management.md).
 
 ~~~bash
 tunnel() {
@@ -76,6 +76,26 @@ tunnel rds_address 3307
 
 [PyMySQL](../propertylite/app.py) verifies the CA and hostname in ECS. Local `LOCAL_TUNNEL=true` uses loopback port 3307 and disables hostname verification while retaining CA verification. Keep that override out of ECS.
 
+### Synthetic demo
+
+I created 24 fictional listings across eight Michigan cities for reproduction. They use a separate `DEMO_MI_` prefix. The original measurements above and the API timings below came from the 55,212-row capstone.
+
+From `week-12/terraform`, keep the tunnel open. Use an empty demo instance with the existing `propertylite` database and MySQL 8.4 client. Download the [RDS trust bundle](https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem) to your home directory. Enter the administrator password at each prompt. The local tunnel uses CA verification because the client connects to loopback.
+
+~~~bash
+demo_mysql() {
+  mysql --protocol=TCP --host=127.0.0.1 --port=3307 --user=admin --password \
+    --ssl-mode=VERIFY_CA --ssl-ca="$HOME/global-bundle.pem" propertylite "$@"
+}
+demo_mysql < ../scripts/create-schema.sql
+demo_mysql < ../scripts/seed-demo-data.sql
+demo_mysql -e "SHOW CREATE TABLE rets_property;"
+demo_mysql -e "SELECT COUNT(*) AS total, COUNT(DISTINCT L_City) AS cities,
+  SUM(L_City='Detroit') AS detroit FROM rets_property;"
+~~~
+
+Expect 24 rows, eight cities and three Detroit listings on a fresh demo. The [schema](scripts/create-schema.sql) leaves existing tables unchanged. The [seed](scripts/seed-demo-data.sql) keeps existing values on duplicate keys. Neither script migrates an incompatible schema. Complete the read-only user and secret setup before starting tasks.
+
 ### 6. Start and verify
 
 Set desired count to 2. Review a fresh plan and apply the reviewed change. Check `propertylite-cluster` → `propertylite-service` for two healthy targets. Each `propertylite` task requests 256 CPU units and 512 MiB.
@@ -85,10 +105,11 @@ base=$(terraform output -raw application_url)
 curl -fsS "$base/health"
 curl -fsS "$base/properties" | jq length
 curl -fsS "$base/properties?city=Detroit" | jq length
-curl -fsS "$base/properties/$LISTING_ID" | jq 'keys'
+curl -fsS "$base/properties/DEMO_MI_002" | jq '{L_ListingID, L_City}'
+curl -sS -o /dev/null -w '%{http_code}\n' "$base/properties/DEMO_MI_MISSING"
 ~~~
 
-Set `LISTING_ID` to a known synthetic ID first. Health returns version 2.1 independently of MySQL. Listing queries bind parameters, return ten fields and limit results to 50 ordered by listing ID. An unknown ID returns 404 and MySQL errors return 503.
+For the demo, expect 24 listings, three Detroit matches, a single Detroit record and HTTP 404 for the missing ID. Health returns version 2.1 independently of MySQL. Listing queries bind parameters, return ten fields and limit results to 50 ordered by listing ID. An unknown ID returns 404 and MySQL errors return 503.
 
 ![ECS reports two running tasks and both ALB targets healthy on port 8080](screenshots/reviewed/ecs-target-health.png)
 
