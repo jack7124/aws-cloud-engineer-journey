@@ -71,3 +71,6 @@ Start with the [Week 12 guide](week-12/README.md). Terraform creates the infrast
 The [synthetic demo](week-12/README.md#synthetic-demo) uses a [MySQL schema](week-12/scripts/create-schema.sql) and [24 fictional Michigan listings](week-12/scripts/seed-demo-data.sql). The measurements above come from the original deployment. The [validation workflow](.github/workflows/validate.yml) runs [Flask tests](tests/test_propertylite.py), checks Terraform and documentation, and starts the container without AWS access.
 
 Keep database exports, secret values, plans and state private. Review [account costs](week-12/docs/cost-analysis.md) and [destructive cleanup settings](week-12/README.md#teardown) before provisioning. Earlier weeks document historical configurations and are independent of the capstone.
+
+# Development Disclosure:
+This project, with the exception of the discretionary capstone implementation, was done through a distributed intern handbook. Codex was used for refactoring this repository and capstone troubleshooting.
