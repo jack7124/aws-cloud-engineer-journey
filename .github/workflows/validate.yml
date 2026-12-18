@@ -1,0 +1,73 @@
+name: Infrastructure and Application Validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/validate.yml'
+      - 'propertylite/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'week-12/terraform/**'
+      - 'week-12/scripts/**'
+      - '**.md'
+      - '**.png'
+      - '**.jpg'
+      - '**.pdf'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  terraform:
+    name: Week 12 Terraform
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: week-12/terraform
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ">=1.9.0 <2.0.0"
+          terraform_wrapper: false
+      - name: Check formatting
+        run: terraform fmt -check -diff
+      - name: Install locked providers without a backend
+        run: terraform init -backend=false -input=false -lockfile=readonly
+      - name: Validate configuration
+        run: terraform validate
+
+  application:
+    name: Python, documentation and container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install application and Markdown parser
+        run: python -m pip install -r propertylite/requirements.txt markdown-it-py==4.0.0
+      - name: Check Markdown links and images
+        run: python scripts/check_links.py
+      - name: Compile and test Flask routes
+        run: |
+          python -m compileall -q propertylite/app.py tests
+          python -m unittest discover -s tests -v
+      - name: Build local image
+        run: docker build -t propertylite:validation ./propertylite
+      - name: Check isolated Gunicorn startup
+        run: bash scripts/smoke.sh propertylite:validation
